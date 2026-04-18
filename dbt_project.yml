@@ -1,0 +1,29 @@
+name: 'jaffle_shop'
+config-version: 2
+version: '0.2.0'
+
+profile: 'jaffle_shop'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+macro-paths: ["macros"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+  - "logs"
+
+require-dbt-version: [">=1.7.0", "<2.0.0"]
+
+models:
+  jaffle_shop:
+    +materialized: table
+    staging:
+      +materialized: view
+
+seeds:
+  jaffle_shop:
+    +quote_columns: false

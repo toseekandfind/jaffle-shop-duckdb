@@ -1,0 +1,76 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: Cleaned, renamed customer records from the raw source seed.
+    columns:
+      - name: customer_id
+        description: Surrogate primary key for a customer.
+        tests:
+          - unique
+          - not_null
+      - name: first_name
+        description: Customer's first name (PII).
+      - name: last_name
+        description: Customer's last name initial (PII).
+      - name: email
+        description: Derived deterministic email for demo purposes.
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_match_regex:
+              arguments:
+                regex: "^[a-z0-9._-]+@[a-z0-9.-]+\\.[a-z]{2,}$"
+
+  - name: stg_orders
+    description: Cleaned, renamed order records from the raw source seed.
+    columns:
+      - name: order_id
+        description: Surrogate primary key for an order.
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Foreign key to stg_customers.
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: order_date
+        description: Date the order was placed (UTC).
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              arguments:
+                column_type: date
+      - name: status
+        description: Lifecycle status of the order.
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['placed', 'shipped', 'completed', 'return_pending', 'returned']
+
+  - name: stg_payments
+    description: Cleaned, renamed payment records from the raw source seed, converted to dollars.
+    columns:
+      - name: payment_id
+        description: Surrogate primary key for a payment.
+        tests:
+          - unique
+          - not_null
+      - name: payment_method
+        description: Method used for the payment.
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['credit_card', 'coupon', 'bank_transfer', 'gift_card']
+      - name: amount
+        description: Payment amount in dollars (converted from cents).
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 1000
+                strictly: false

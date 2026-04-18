@@ -1,0 +1,92 @@
+version: 2
+
+models:
+  - name: customers
+    description: >
+      One row per customer with lifecycle and lifetime-value metrics derived
+      from orders and payments.
+    columns:
+      - name: customer_id
+        description: Unique identifier for a customer.
+        tests:
+          - unique
+          - not_null
+      - name: first_name
+        description: Customer's first name (PII).
+      - name: last_name
+        description: Customer's last name (PII).
+      - name: email
+        description: Derived deterministic email for demo purposes.
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_match_regex:
+              arguments:
+                regex: "^[a-z0-9._-]+@[a-z0-9.-]+\\.[a-z]{2,}$"
+      - name: first_order
+        description: Date (UTC) of the customer's first order.
+      - name: most_recent_order
+        description: Date (UTC) of the customer's most recent order.
+      - name: number_of_orders
+        description: Count of orders a customer has placed.
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 100
+      - name: customer_lifetime_value
+        description: Total value of a customer's paid orders (USD).
+
+  - name: orders
+    description: >
+      One row per order with amounts split by payment method and a total amount.
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          arguments:
+            min_value: 1
+            max_value: 100000
+    columns:
+      - name: order_id
+        description: Unique identifier for an order.
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Foreign key to customers.
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('customers')
+                field: customer_id
+      - name: order_date
+        description: Date (UTC) the order was placed.
+      - name: status
+        description: Lifecycle status of the order.
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['placed', 'shipped', 'completed', 'return_pending', 'returned']
+      - name: amount
+        description: Total amount (USD) of the order.
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_sum_to_be_between:
+              arguments:
+                min_value: 1
+                max_value: 1000000
+      - name: credit_card_amount
+        description: Amount (USD) of the order paid by credit card.
+        tests:
+          - not_null
+      - name: coupon_amount
+        description: Amount (USD) of the order paid by coupon.
+        tests:
+          - not_null
+      - name: bank_transfer_amount
+        description: Amount (USD) of the order paid by bank transfer.
+        tests:
+          - not_null
+      - name: gift_card_amount
+        description: Amount (USD) of the order paid by gift card.
+        tests:
+          - not_null
