@@ -1,0 +1,52 @@
+[sqlfluff]
+dialect = duckdb
+templater = jinja
+runaway_limit = 10
+max_line_length = 120
+indent_unit = space
+exclude_rules = structure.column_order, references.consistent, ambiguous.column_references, structure.using, layout.cte_newline
+
+[sqlfluff:indentation]
+tab_space_size = 4
+indented_joins = false
+indented_using_on = true
+template_blocks_indent = false
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = true
+
+[sqlfluff:templater:jinja:context]
+payment_methods = ["credit_card", "coupon", "bank_transfer", "gift_card"]
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.identifiers]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.literals]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.types]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:aliasing.table]
+aliasing = explicit
+
+[sqlfluff:rules:aliasing.column]
+aliasing = explicit
+
+[sqlfluff:rules:aliasing.expression]
+allow_scalar = false
+
+[sqlfluff:rules:ambiguous.column_count]
+group_by_and_order_by_style = consistent
+
+[sqlfluff:rules:convention.quoted_literals]
+preferred_quoted_literal_style = single_quotes
+
+[sqlfluff:rules:references.keywords]
+unquoted_identifiers_policy = aliases
